@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <meta name="description" content="A friendly, interactive path for learning Rust from the beginning.">
+    <title>RustPath — Learn Rust step by step</title>
+    <link rel="stylesheet" href="./css/tokens.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="topbar">
+      <button class="icon-button menu-toggle" type="button" aria-label="Open module menu" aria-expanded="false" aria-controls="module-sidebar">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <a class="brand" href="#/" aria-label="RustPath home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>RustPath</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="#/">Home</a>
+        <a href="#/path">Roadmap</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch to light theme">
+        <span class="theme-icon" aria-hidden="true">☀</span>
+        <span class="theme-label">Light theme</span>
+      </button>
+    </header>
+    <div class="app-frame">
+      <aside class="sidebar" id="module-sidebar" aria-label="Course modules"></aside>
+      <main class="main-content" id="main-content" tabindex="-1">
+        <div id="route-view" aria-live="polite"></div>
+      </main>
+    </div>
+    <div class="sidebar-backdrop" hidden></div>
+    <noscript>
+      <p class="noscript-message">RustPath needs JavaScript to show the learning path. Please enable JavaScript and reload.</p>
+    </noscript>
+  </body>
+</html>
