@@ -13,6 +13,10 @@ export const modules = [
   { id: "m12", title: "Advanced Rust", summary: "Explore async, unsafe, and macros." }
 ];
 
+export function moduleHref(module) {
+  return module.id === "m04" ? "#/lesson/m04-move-and-copy" : "#/path";
+}
+
 function makeLink(href, content, className = "side-link") {
   const link = document.createElement("a");
   link.className = className;
@@ -50,7 +54,7 @@ export function createSidebar() {
     const title = document.createElement("span");
     title.textContent = module.title;
 
-    sidebar.append(makeLink("#/path", [number, title].reduce((fragment, node) => {
+    sidebar.append(makeLink(moduleHref(module), [number, title].reduce((fragment, node) => {
       fragment.append(node);
       return fragment;
     }, document.createDocumentFragment())));

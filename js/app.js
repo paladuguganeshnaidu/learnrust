@@ -1,6 +1,22 @@
 import { loadState, saveState } from "./store.js";
 import { renderRoute } from "./router.js";
-import { createSidebar, modules } from "./components/sidebar.js";
+import {
+  createSidebar,
+  moduleHref,
+  modules
+} from "./components/sidebar.js";
+import {
+  findLesson,
+  lessonRouteId
+} from "./lessons/index.js";
+import {
+  getLessonStatus,
+  markLessonVisited,
+  saveEditedCode,
+  saveExerciseResult,
+  saveQuizAnswer
+} from "./store.js";
+import { renderLessonPage } from "./render.js";
 
 const state = loadState();
 const sidebar = document.querySelector("#module-sidebar");
@@ -30,7 +46,7 @@ function setMenuOpen(open) {
 function makeModuleCard(module, index) {
   const card = document.createElement("a");
   card.className = "module-card";
-  card.href = "#/path";
+  card.href = moduleHref(module);
 
   const top = document.createElement("div");
   top.className = "module-card-top";
@@ -41,7 +57,9 @@ function makeModuleCard(module, index) {
 
   const status = document.createElement("span");
   status.className = "module-status";
-  status.textContent = "Not started";
+  status.textContent = module.id === "m04"
+    ? getLessonStatus(state, "m04-move-and-copy")
+    : "Not started";
   top.append(number, status);
 
   const title = document.createElement("h3");
@@ -135,10 +153,13 @@ function renderRoadmap() {
   modules.forEach((module, index) => {
     const card = document.createElement("a");
     card.className = "roadmap-card";
-    card.href = "#/path";
+    card.href = moduleHref(module);
     const ring = document.createElement("span");
     ring.className = "progress-ring";
-    ring.setAttribute("aria-label", "No lessons completed");
+    const moduleStatus = module.id === "m04"
+      ? getLessonStatus(state, "m04-move-and-copy")
+      : "not started";
+    ring.setAttribute("aria-label", `Module status: ${moduleStatus}`);
     ring.textContent = `${index + 1}`;
     const copy = document.createElement("span");
     copy.className = "roadmap-copy";
@@ -149,7 +170,7 @@ function renderRoadmap() {
     copy.append(heading, summary);
     const status = document.createElement("span");
     status.className = "empty-progress";
-    status.textContent = "Not started";
+    status.textContent = moduleStatus;
     const arrow = document.createElement("span");
     arrow.className = "roadmap-arrow";
     arrow.setAttribute("aria-hidden", "true");
@@ -180,9 +201,30 @@ function navigate() {
   renderRoute({
     home: renderHome,
     path: renderRoadmap,
+    lesson: renderLesson,
     "not-found": renderNotFound
   });
   setMenuOpen(false);
+}
+
+function renderLesson(route) {
+  const found = findLesson(route.lessonId);
+  if (!found) return renderNotFound(route);
+
+  const { module, lesson } = found;
+  const lessonId = lessonRouteId(module, lesson);
+  markLessonVisited(state, lessonId);
+  return renderLessonPage(module, lesson, state, {
+    onQuizAnswer(answerIndex) {
+      saveQuizAnswer(state, lessonId, answerIndex);
+    },
+    onCodeChange(editorId, code) {
+      saveEditedCode(state, editorId, code);
+    },
+    onExerciseResult(passed) {
+      saveExerciseResult(state, lessonId, passed);
+    }
+  });
 }
 
 updateTheme(state.theme);
